@@ -1,0 +1,112 @@
+{
+  "_comment": "Source switches and allowlist. A group is collected only when enabled is true.",
+  "groups": {
+    "custom": {
+      "enabled": true,
+      "status": "robots.txt allows; terms of use not reviewed",
+      "hosts": [
+        "axiom-api.wachusett.com",
+        "digital.jaypeakresort.com",
+        "features.waterville.com",
+        "jaypeakresort.com",
+        "skiloveland.com",
+        "sunlightmtn.com",
+        "www.cannonmt.com",
+        "www.gunstock.com",
+        "www.raggedmountainresort.com",
+        "www.wachusett.com",
+        "www.waterville.com"
+      ],
+      "resorts": [
+        "cannon",
+        "gunstock",
+        "jay",
+        "loveland_ski_area",
+        "ragged_mountain",
+        "sunlight_mountain_resort",
+        "wachusett",
+        "waterville"
+      ]
+    },
+    "generic": {
+      "enabled": true,
+      "status": "robots.txt allows; terms of use not reviewed",
+      "hosts": [
+        "banffnorquay.com",
+        "beito.com",
+        "berkshireeast.com",
+        "bryceresort.com",
+        "campfortune.com",
+        "crystalridge.com",
+        "silvermt.com",
+        "winterplace.com",
+        "www.blackmt.com",
+        "www.littleswitz.com",
+        "www.nordicmountain.com",
+        "www.skigranitepeak.com",
+        "www.smuggs.com",
+        "www.snowbasin.com"
+      ],
+      "resorts": [
+        "beito_resort",
+        "berkshire_east_mountain_resort",
+        "black_mountain_ski_area",
+        "bryce_resort",
+        "camp_fortune",
+        "crystalridge",
+        "granitepeak",
+        "littleswitzerland",
+        "nordicmountain",
+        "norquay",
+        "silver_mountain",
+        "smugglers_notch_resort",
+        "snowbasin",
+        "winterplace_ski_resort"
+      ]
+    },
+    "mtnpowder": {
+      "enabled": true,
+      "status": "under review: no feed-specific terms found; permission not requested yet",
+      "hosts": [
+        "www.mtnpowder.com",
+        "www.arapahoebasin.com",
+        "www.bigbearmountainresort.com",
+        "www.bluemountain.ca",
+        "www.crystalmountainresort.com",
+        "www.deervalley.com",
+        "www.junemountain.com",
+        "www.mammothmountain.com",
+        "www.palisadestahoe.com",
+        "www.schweitzer.com",
+        "www.snow-valley.com",
+        "www.snowshoemtn.com",
+        "www.solitudemountain.com",
+        "www.steamboat.com",
+        "www.stratton.com",
+        "www.sugarbush.com",
+        "www.tremblant.ca",
+        "www.winterparkresort.com"
+      ],
+      "resorts": [
+        "arapahoebasin",
+        "bigbear",
+        "bluemountain_on",
+        "crystalmountain_wa",
+        "deervalley",
+        "junemountain",
+        "mammoth",
+        "palisades",
+        "schweitzer",
+        "snowshoe",
+        "snowvalley",
+        "solitude",
+        "steamboat",
+        "stratton",
+        "sugarbush",
+        "tremblant",
+        "winterpark"
+      ],
+      "maxBytes": 8000000
+    }
+  }
+}

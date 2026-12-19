@@ -1,0 +1,111 @@
+name: Collect open trails
+
+# collect   reads resort pages; read-only token it never uses
+# validate  checks the collected file; read-only
+# publish   main only; checks again and commits open_trails.json with this run's own GITHUB_TOKEN
+# No stored secret. The schedule does nothing until the repository variable COLLECTION_ENABLED is true.
+
+on:
+  schedule:
+    - cron: "23 11 * * *"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the result
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: collect-open-trails
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' || vars.COLLECTION_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install --require-hashes --only-binary=:all: -r tools/requirements.txt
+      - run: python -m unittest discover -s tools/tests
+      - name: Collect, starting from the published file so a failed resort keeps its entry
+        run: |
+          cp open_trails.json "$RUNNER_TEMP/open_trails.json"
+          python tools/scrape_trails.py --out "$RUNNER_TEMP/open_trails.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: open-trails
+          path: ${{ runner.temp }}/open_trails.json
+          if-no-files-found: error
+          retention-days: 1
+
+  validate:
+    needs: collect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: open-trails
+          path: ${{ runner.temp }}/collected
+      - name: The artifact must be exactly one regular file with the expected name
+        run: |
+          test "$(find "$RUNNER_TEMP/collected" -mindepth 1 -printf '%y %P\n')" = "f open_trails.json"
+      - run: |
+          python3 -I tools/validate_trails.py --new "$RUNNER_TEMP/collected/open_trails.json" \
+            --previous open_trails.json --out "$RUNNER_TEMP/validated.json"
+
+  publish:
+    needs: [collect, validate]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.publish)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: open-trails
+          path: ${{ runner.temp }}/collected
+      - name: The artifact must be exactly one regular file with the expected name
+        run: |
+          test "$(find "$RUNNER_TEMP/collected" -mindepth 1 -printf '%y %P\n')" = "f open_trails.json"
+      - name: Validate against what is published
+        run: |
+          python3 -I tools/validate_trails.py --new "$RUNNER_TEMP/collected/open_trails.json" \
+            --previous open_trails.json --out open_trails.json
+      - name: Nothing but the data file may have changed
+        run: |
+          other=$(git status --porcelain --untracked-files=all | grep -vx ' M open_trails.json' || true)
+          if [ -n "$other" ]; then echo "unexpected changes"; echo "$other"; exit 1; fi
+      - name: Commit and push the data file only
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git add open_trails.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update open_trails.json"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git push origin HEAD:main
