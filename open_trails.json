@@ -1,0 +1,58 @@
+{
+  "cannon": {
+    "openLifts": 4,
+    "openTrails": 9,
+    "sourceUrl": "https://www.cannonmt.com/mountain-report",
+    "totalLifts": 10,
+    "totalTrails": 98,
+    "updatedAt": "2026-12-19T00:55:51Z"
+  },
+  "jay": {
+    "openLifts": 2,
+    "openTrails": 6,
+    "sourceUrl": "https://jaypeakresort.com/skiing-riding/snow-report-maps/snow-report",
+    "totalLifts": 9,
+    "totalTrails": 82,
+    "updatedAt": "2026-12-19T00:55:51Z"
+  },
+  "loveland_ski_area": {
+    "openLifts": 5,
+    "openTrails": 14,
+    "sourceUrl": "https://skiloveland.com/snow-report/",
+    "totalLifts": 10,
+    "totalTrails": 94,
+    "updatedAt": "2026-12-19T00:55:51Z"
+  },
+  "ragged_mountain": {
+    "openLifts": 1,
+    "openTrails": 5,
+    "sourceUrl": "https://www.raggedmountainresort.com/mountain-report-cams/",
+    "totalLifts": 6,
+    "totalTrails": 57,
+    "updatedAt": "2026-12-19T00:55:51Z"
+  },
+  "sunlight_mountain_resort": {
+    "openLifts": 1,
+    "openTrails": 1,
+    "sourceUrl": "https://sunlightmtn.com/the-mountain/snow-weather-report",
+    "totalLifts": 3,
+    "totalTrails": 77,
+    "updatedAt": "2026-12-19T00:55:51Z"
+  },
+  "wachusett": {
+    "openLifts": 0,
+    "openTrails": 0,
+    "sourceUrl": "https://www.wachusett.com/the-mountain/your-visit/snow-report/",
+    "totalLifts": 8,
+    "totalTrails": 27,
+    "updatedAt": "2026-12-18T16:31:53Z"
+  },
+  "waterville": {
+    "openLifts": 3,
+    "openTrails": 18,
+    "sourceUrl": "https://www.waterville.com/snow-report-maps",
+    "totalLifts": null,
+    "totalTrails": null,
+    "updatedAt": "2026-12-19T00:55:51Z"
+  }
+}
