@@ -133,6 +133,18 @@ class SafeFetch(unittest.TestCase):
         for browser in ("Mozilla", "Chrome", "Safari"):
             self.assertNotIn(browser, sf.USER_AGENT)
 
+    def test_every_request_and_retry_is_counted(self):
+        f, calls, _ = fetcher({PAGE: [Response(503), Response()]})
+        f.get(PAGE)
+        self.assertEqual(len(calls), sum(f.requests.values()))
+        self.assertEqual(1, sum(f.retries.values()))
+
+    def test_a_redirect_to_an_unlisted_host_is_never_requested(self):
+        f, calls, _ = fetcher({PAGE: Response(302, headers={"Location": "https://www.vail.example/x"})})
+        with self.assertRaises(sf.Blocked):
+            f.get(PAGE)
+        self.assertFalse([u for u in calls if "vail" in u])
+
     def test_empty_body_is_a_failure(self):
         with self.assertRaises(sf.FetchError):
             fetcher({PAGE: Response(body=b"  ")})[0].get(PAGE)

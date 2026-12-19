@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ipaddress
 import re
+import collections
 import socket
 import threading
 import time
@@ -51,6 +52,8 @@ class Fetcher:
         self.hosts = frozenset(h.lower() for h in hosts)
         self.limits = dict(limits or {})  # host -> response cap, where MAX_BYTES is too small
         self.session_factory, self.resolver, self.sleep, self.clock = session_factory, resolver, sleep, clock
+        self.requests: collections.Counter = collections.Counter()  # by host, robots.txt and retries included
+        self.retries: collections.Counter = collections.Counter()
         self._guard = threading.Lock()
         self._locks: dict = {}
         self._last: dict = {}
@@ -86,6 +89,7 @@ class Fetcher:
             wait = self._last.get(host, -interval) + interval - self.clock()
             if wait > 0:
                 self.sleep(wait)
+            self.requests[host] += 1
             session = self.session_factory()
             session.trust_env = False  # no proxies, .netrc or CA overrides from the environment
             try:
@@ -131,6 +135,7 @@ class Fetcher:
             except requests.RequestException as e:
                 raise FetchError(type(e).__name__)
             if attempt < ATTEMPTS - 1:
+                self.retries[host] += 1
                 self.sleep(delay)
         raise error
 

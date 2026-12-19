@@ -704,11 +704,16 @@ def host_limits(config: dict) -> dict:
 def run(dry: bool, out_path: Path = OUT) -> int:
     config = json.loads(SOURCES.read_text(encoding="utf-8"))
     resorts, hosts = enabled_sources(config)
-    out, rows = scrape_all(resorts, load_previous(out_path), datetime.now(timezone.utc), Fetcher(hosts, limits=host_limits(config)).get)
+    fetcher = Fetcher(hosts, limits=host_limits(config))
+    out, rows = scrape_all(resorts, load_previous(out_path), datetime.now(timezone.utc), fetcher.get)
     for rid, entry, kind, why in sorted(rows):
         numbers = {k: entry[k] for k in FIELDS} if entry else ""
         lists = " + ".join(f"{len(entry[k])} {k}" for k in ("trails", "lifts") if entry and k in entry)
-        print(f"{rid:32} {kind:9} {numbers} {lists} {why}".rstrip())
+        times = f"report={entry.get('sourceUpdatedAt') or 'unknown'} fetched={entry.get('fetchedAt')}" if entry else ""
+        print(f"{rid:32} {kind:9} {numbers} {lists} {times} {why}".rstrip())
+    for host, n in sorted(fetcher.requests.items()):
+        print(f"REQUESTS {host:36} {n} retries {fetcher.retries[host]}")
+    print(f"REQUESTS total {sum(fetcher.requests.values())} retries {sum(fetcher.retries.values())} hosts {len(fetcher.requests)}")
     text = encode(out)
     tally = {k: sum(r[2] == k for r in rows) for k in ("per-trail", "summary", "kept", "failed")}
     both = sum(r[2] == "per-trail" and "trails" in r[1] and "lifts" in r[1] for r in rows)
